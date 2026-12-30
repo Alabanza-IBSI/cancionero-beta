@@ -1,85 +1,39 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>Cancionero</title>
-<meta name="description" content="Letras, acordes y reuniones del ministerio de alabanza.">
-<meta name="theme-color" content="#f2f5fa" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1c2031" media="(prefers-color-scheme: dark)">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<!-- v230: vista previa al compartir el link (WhatsApp, Telegram, etc.). La imagen necesita la dirección completa. -->
-<link rel="canonical" href="https://alabanza-ibsi.github.io/cancionero/">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Cancionero">
-<meta property="og:locale" content="es_AR">
-<meta property="og:title" content="Cancionero">
-<meta property="og:description" content="Letras, acordes y reuniones del ministerio de alabanza.">
-<meta property="og:url" content="https://alabanza-ibsi.github.io/cancionero/">
-<meta property="og:image" content="https://alabanza-ibsi.github.io/cancionero/icons/og.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Cancionero: una hoja con acordes sobre fondo azul zafiro">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Cancionero">
-<meta name="twitter:description" content="Letras, acordes y reuniones del ministerio de alabanza.">
-<meta name="twitter:image" content="https://alabanza-ibsi.github.io/cancionero/icons/og.png">
-<meta name="apple-mobile-web-app-title" content="Cancionero">
-<meta name="application-name" content="Cancionero">
-<!-- Conexión adelantada con el motor (Apps Script responde desde script.google.com y redirige a googleusercontent). -->
-<link rel="preconnect" href="https://script.google.com" crossorigin>
-<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/app.css">
-<link rel="stylesheet" href="css/temas.css">
-<script>/* Copia de prueba (…/cancionero-prueba/) y beta (…/cancionero-beta/, desde el pase a estable): cada una comparte el dominio con la app real, así que todo lo que guarda en el
-   navegador (localStorage) lleva el prefijo "prueba:" o "beta:" y no se mezcla con lo de la app real. */
-if (/^\/cancionero-(prueba|beta)\//.test(location.pathname)) (() => {
-  const beta = location.pathname.startsWith('/cancionero-beta/'), PF = beta ? 'beta:' : 'prueba:';
-  if (beta) { window.PREFIJO = PF; document.title = 'Cancionero β';
-    const pon = (q, a, v) => document.querySelector(q).setAttribute(a, v);
-    pon('link[rel="manifest"]', 'href', 'manifest-beta.webmanifest'); pon('link[rel="icon"]', 'href', 'icons/beta.svg'); pon('link[rel="apple-touch-icon"]', 'href', 'icons/beta-apple.png');
-    pon('meta[name="apple-mobile-web-app-title"]', 'content', 'Cancionero β'); pon('meta[name="application-name"]', 'content', 'Cancionero β'); }
-  const S = Storage.prototype, g = S.getItem, s = S.setItem, r = S.removeItem;
-  S.getItem = function (x) { return g.call(this, this === localStorage ? PF + x : x); };
-  S.setItem = function (x, v) { return s.call(this, this === localStorage ? PF + x : x, v); };
-  S.removeItem = function (x) { return r.call(this, this === localStorage ? PF + x : x); };
-})();</script>
-<script>/* Temas además de Zafiro (Ajustes → "Tema"; css/temas.css): nombre, sus fuentes (se cargan solo si se elige o se
-   ve en la vista previa) y el color de la barra del sistema en claro y oscuro. Para sacar uno, borrarlo de acá y su bloque en ese archivo. */
-window.TEMAS = {
-  escenario: { nombre: "Escenario", barra: ["#fbfbf8", "#0b0c10"],
-    fuentes: "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@500;700&display=swap" },
-  cuaderno: { nombre: "Cuaderno", barra: ["#f6f2e9", "#191714"],
-    fuentes: "https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500;1,6..72,600&family=Source+Code+Pro:wght@500;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" }
-};
-window.cargarFuentesTema = function (e) { var x = window.TEMAS[e]; if (!x || document.getElementById("f-" + e)) return;
-  var l = document.createElement("link"); l.id = "f-" + e; l.rel = "stylesheet"; l.href = x.fuentes; document.head.appendChild(l); };
-/* Modo claro u oscuro y tema elegidos en Ajustes (solo este dispositivo); antes de pintar, para que no parpadee. */
-try { var pr = JSON.parse(localStorage.getItem("cancionero:prefs") || "{}"), t = pr.tema === "light" || pr.tema === "dark" ? pr.tema : "",
-    e = window.TEMAS[pr.estilo] ? pr.estilo : "", R = document.documentElement;
-  if (t) R.dataset.theme = t;
-  if (e) { R.dataset.estilo = e; window.cargarFuentesTema(e); }
-  var ms = document.querySelectorAll('meta[name="theme-color"]'), orig = {};
-  ms.forEach(function (m) { var esq = m.media.indexOf("dark") >= 0 ? "dark" : "light"; m.setAttribute("data-orig", m.content); orig[esq] = m.content; });
-  ms.forEach(function (m) { var esq = t || (m.media.indexOf("dark") >= 0 ? "dark" : "light");
-    m.content = e ? window.TEMAS[e].barra[esq === "dark" ? 1 : 0] : orig[esq]; }); } catch (x) {}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Cancionero β se mudó</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: light dark; --bg: #f2f5fa; --card: #fff; --ink: #1d2236; --mute: #566380; --line: #d8e0ec; --acc: #06457f; --on: #fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #11151f; --card: #1a2030; --ink: #eef2fa; --mute: #a9b5cc; --line: #303a50; --acc: #a8c4ec; --on: #10203a; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; background: var(--bg); color: var(--ink); font: 16px/1.5 Inter, system-ui, sans-serif; }
+  main { width: 100%; max-width: 420px; padding: 24px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+  h1 { margin: 0 0 12px; font-size: 24px; line-height: 1.25; }
+  ol { margin: 0 0 20px; padding-left: 22px; } li { margin: 6px 0; }
+  a { display: block; padding: 14px 16px; border-radius: 12px; background: var(--acc); color: var(--on); font-weight: 600; text-align: center; text-decoration: none; }
+  a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  p { margin: 14px 0 0; color: var(--mute); font-size: 14px; overflow-wrap: anywhere; user-select: all; }
+</style>
 </head>
-<body data-screen="inicio">
-<script>/* v213: al recargar dentro de una reunión o canción, los botones de abajo no aparecen un instante (app.js los oculta después). */
-(function () { var h = location.hash; if (h && !/^#\/(inicio|canciones|reuniones|historial|ajustes)?$/.test(h)) document.body.dataset.screen = "detail"; })();</script>
-<header class="top">
-  <h1 id="toptitle">Cancionero</h1>
-  <span class="church"></span>
-</header>
-<main id="app" aria-live="polite"><div class="esq" aria-busy="true" aria-label="Cargando"><span class="esq-hero"><b></b><b></b><b></b></span></div></main>
-<footer class="status" id="status" role="status"></footer>
-<nav class="tabbar" id="tabbar" aria-label="Secciones"><a href="#/inicio" data-tab="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg><span>Inicio</span></a><a href="#/canciones" data-tab="c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Canciones</span></a><a href="#/reuniones" data-tab="r"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Reuniones</span></a><a href="#/ajustes" data-tab="ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Ajustes</span></a></nav>
-<div class="toast" id="toast" role="alert" hidden></div>
-<script type="module" src="js/app.js"></script>
+<body>
+<main>
+  <h1>La beta se mudó</h1>
+  <ol>
+    <li>Abrí la dirección nueva en Chrome (en iPhone, en Safari).</li>
+    <li>Instalala y entrá con tu cuenta.</li>
+    <li>Activá las notificaciones.</li>
+    <li>Desinstalá esta.</li>
+  </ol>
+  <a id="ir" href="https://alabanza-ibsi-beta.github.io/cancionero-beta/">Abrir la beta nueva</a>
+  <p>https://alabanza-ibsi-beta.github.io/cancionero-beta/</p>
+</main>
+<script>
+  document.getElementById('ir').href += location.search + location.hash;   // una invitación vieja sigue sirviendo
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
 </body>
 </html>
